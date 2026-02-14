@@ -1,0 +1,1380 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Logistics Chaos: Industry 4.0</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap');
+
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #87CEEB;
+            /* Sky Blue */
+            font-family: 'Comic Neue', 'Comic Sans MS', cursive, sans-serif;
+            display: flex;
+            height: 100vh;
+            color: #333;
+            transition: background-color 2s ease;
+        }
+
+        body.smoggy {
+            background-color: #636e72;
+        }
+
+        /* Sidebar for Problem Text */
+        #sidebar {
+            width: 350px;
+            background: #fff;
+            border-right: 4px solid #333;
+            height: 100%;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
+            box-shadow: 5px 0 15px rgba(0, 0, 0, 0.1);
+            z-index: 50;
+            font-family: 'Inter', sans-serif;
+            transition: margin-left 0.3s ease;
+            flex-shrink: 0;
+        }
+
+        #sidebar.collapsed {
+            margin-left: -350px;
+        }
+
+        #sidebar h2 {
+            color: #d63031;
+            margin-top: 0;
+            font-family: 'Comic Neue', cursive;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        #sidebar p {
+            line-height: 1.6;
+            font-size: 0.95rem;
+            text-align: justify;
+            color: #2d3436;
+            margin-bottom: 15px;
+        }
+
+        #sidebar b {
+            color: #000;
+        }
+
+        #toggle-sidebar {
+            position: absolute;
+            left: 360px;
+            top: 20px;
+            background: #fdcb6e;
+            border: 3px solid #333;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            z-index: 51;
+            border-radius: 50%;
+            font-weight: bold;
+            transition: left 0.3s ease;
+            box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.2);
+        }
+
+        #sidebar.collapsed+#main-content #toggle-sidebar {
+            left: 20px;
+        }
+
+        /* Main Game Area */
+        #main-content {
+            flex: 1;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        /* Game Container */
+        #game-container {
+            position: relative;
+            width: 100%;
+            flex: 1;
+            cursor: crosshair;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        canvas {
+            display: block;
+        }
+
+        /* Header */
+        header {
+            position: absolute;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #fff;
+            padding: 8px 25px;
+            border-radius: 20px;
+            border: 4px solid #333;
+            box-shadow: 5px 5px 0px rgba(0, 0, 0, 0.2);
+            text-align: center;
+            z-index: 10;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: 1.8rem;
+            color: #d63031;
+            text-shadow: 2px 2px 0px #FDCB6E;
+        }
+
+        .subtitle {
+            font-size: 0.9rem;
+            color: #636e72;
+        }
+
+        /* UI Panel */
+        #ui-panel {
+            background: #ffeaa7;
+            border-top: 5px solid #333;
+            width: 100%;
+            padding: 15px;
+            box-sizing: border-box;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            align-items: center;
+            box-shadow: 0 -5px 20px rgba(0, 0, 0, 0.1);
+            position: relative;
+            z-index: 20;
+            flex-wrap: wrap;
+        }
+
+        .control-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #333;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.1);
+            min-width: 110px;
+        }
+
+        .slider-label {
+            font-size: 0.9rem;
+            margin-bottom: 5px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        input[type=range] {
+            width: 100%;
+            cursor: pointer;
+        }
+
+        /* Buttons */
+        button {
+            background: #00b894;
+            color: white;
+            font-family: inherit;
+            font-weight: bold;
+            border: 3px solid #333;
+            border-radius: 10px;
+            cursor: pointer;
+            box-shadow: 4px 4px 0 #2d3436;
+            transition: transform 0.1s;
+        }
+
+        button:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0 #2d3436;
+        }
+
+        #btn-start {
+            font-size: 1.2rem;
+            padding: 12px 25px;
+        }
+
+        #btn-whiteboard {
+            background: #fdcb6e;
+            color: #333;
+            font-size: 1rem;
+            padding: 8px 15px;
+            margin-left: 20px;
+        }
+
+        #btn-learn {
+            background: #6c5ce7;
+            color: white;
+            font-size: 1rem;
+            padding: 8px 15px;
+            margin-left: 10px;
+        }
+
+        /* Meters (Top Right) */
+        .meter-box {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            border: 3px solid #333;
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+            width: 240px;
+            z-index: 10;
+        }
+
+        .meter-label {
+            font-size: 0.85rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: #dfe6e9;
+            border: 2px solid #333;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        .fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s;
+        }
+
+        #fill-demand {
+            background: #00b894;
+        }
+
+        #fill-fast {
+            background: #e17055;
+        }
+
+        #fill-green {
+            background: #00cec9;
+        }
+
+        /* Level Indicator (Top Left) */
+        #level-indicator {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: #fdcb6e;
+            padding: 8px 15px;
+            border: 3px solid #333;
+            border-radius: 10px;
+            box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.1);
+            font-size: 1rem;
+            font-weight: bold;
+            z-index: 10;
+            cursor: pointer;
+        }
+
+        /* Whiteboard Overlay */
+        #whiteboard-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            z-index: 100;
+            flex-direction: column;
+        }
+
+        #wb-canvas {
+            flex: 1;
+            cursor: crosshair;
+        }
+
+        #wb-controls {
+            padding: 10px;
+            background: #eee;
+            border-top: 2px solid #333;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        /* Solution Panel Overlay */
+        #solution-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 50%;
+            height: 100%;
+            background: white;
+            z-index: 150;
+            border-left: 5px solid #333;
+            box-shadow: -10px 0 30px rgba(0, 0, 0, 0.2);
+            padding: 40px;
+            box-sizing: border-box;
+            overflow-y: auto;
+            font-family: 'Inter', sans-serif;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        #solution-overlay h2 {
+            margin-top: 0;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        #solution-overlay .math-step {
+            margin-bottom: 30px;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 5px solid #00b894;
+        }
+
+        #solution-overlay .math-eq {
+            font-family: 'Consolas', monospace;
+            background: #eee;
+            padding: 8px 12px;
+            border-radius: 5px;
+            display: block;
+            margin: 10px 0;
+            font-weight: bold;
+            color: #2d3436;
+        }
+
+        #solution-overlay ul {
+            padding-left: 20px;
+        }
+
+        #btn-close-sol {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: #d63031;
+            color: white;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            font-weight: bold;
+        }
+
+        /* Modals */
+        #modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            border: 5px solid #333;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 10px 10px 0 #000;
+        }
+
+        .modal-title {
+            font-size: 2.5rem;
+            margin: 0 0 20px;
+        }
+
+        .btn-restart {
+            background: #0984e3;
+            color: white;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            border: 3px solid #333;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <h2>📋 Problem Statement</h2>
+        <div id="problem-text">
+            <p>A national logistics service provider is responsible for transporting bulk steel coils from a central
+                production hub to multiple regional markets using five alternative transportation modes—road transport,
+                rail transport, coastal shipping, inland waterways, and premium express road service.</p>
+            <p>Each mode differs in terms of cost, capacity, service speed, and environmental impact. Due to rising fuel
+                prices, limited infrastructure capacity, service-level commitments to key customers, and increasing
+                sustainability regulations, the company seeks to minimize its total transportation cost while ensuring
+                reliable and compliant operations.</p>
+            <p>The cost per ton of transportation is <b>₹900 for road, ₹650 for rail, ₹520 for coastal shipping, ₹480
+                    for inland waterways, and ₹1,200 for express road service.</b></p>
+            <p>The total market demand is at least <b>1,500 tons.</b></p>
+            <p>The maximum capacities available are:
+                <br>• <b>Road:</b> 450 tons
+                <br>• <b>Rail:</b> 600 tons
+                <br>• <b>Coastal:</b> 700 tons
+                <br>• <b>Inland:</b> 500 tons
+            </p>
+            <p>In addition, <b>at least 20 percent</b> of the total shipment must be transported using fast-response
+                modes (road and express road) to meet urgent delivery commitments, while <b>at least 40 percent</b> of
+                the total volume must be shipped using low-carbon modes (rail, coastal shipping, and inland waterways)
+                to satisfy ESG and emission norms.</p>
+            <p>To control cost escalation, premium express road transport <b>must not exceed 15 percent</b> of the total
+                shipment volume.</p>
+        </div>
+    </div>
+
+    <!-- Sidebar Toggle -->
+    <div id="main-content">
+        <div id="toggle-sidebar" onclick="toggleSidebar()">◀</div>
+
+        <header>
+            <h1>LOGISTICS CHAOS</h1>
+            <div class="subtitle">Developed by RONAK RATHI</div>
+        </header>
+
+        <div id="level-indicator" onclick="nextLevel()">Level 1: Steel Coils</div>
+
+        <!-- Meters -->
+        <div class="meter-box">
+            <div class="meter-label"><span>Shipped:</span> <span id="txt-shipped">0 / 1500</span></div>
+            <div class="progress-bar">
+                <div id="fill-demand" class="fill"></div>
+            </div>
+
+            <div id="meter-fast" style="display:block;">
+                <div class="meter-label"><span>Fast Mode (≥20%):</span> <span id="txt-fast">0%</span></div>
+                <div class="progress-bar">
+                    <div id="fill-fast" class="fill"></div>
+                </div>
+            </div>
+
+            <div id="meter-green" style="display:block;">
+                <div class="meter-label"><span>Green Mode (≥40%):</span> <span id="txt-green">0%</span></div>
+                <div class="progress-bar">
+                    <div id="fill-green" class="fill"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <div id="game-container">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+
+        <!-- Control Panel -->
+        <div id="ui-panel">
+
+            <!-- Level 1: Steel Coil Inputs -->
+            <div id="inputs-level-1" style="display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <div class="control-group">
+                    <div class="slider-label">Road 🚚<br>(Max 450)</div>
+                    <input type="range" id="sl-road" min="0" max="450" value="0">
+                    <span id="val-road">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Rail 🚂<br>(Max 600)</div>
+                    <input type="range" id="sl-rail" min="0" max="600" value="0">
+                    <span id="val-rail">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Coast 🚢<br>(Max 700)</div>
+                    <input type="range" id="sl-coast" min="0" max="700" value="0">
+                    <span id="val-coast">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Inland 🚤<br>(Max 500)</div>
+                    <input type="range" id="sl-inland" min="0" max="500" value="0">
+                    <span id="val-inland">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Express 🏎️<br>(Limit 15%)</div>
+                    <input type="range" id="sl-express" min="0" max="500" value="0">
+                    <span id="val-express">0</span>
+                </div>
+            </div>
+
+            <!-- Level 2: Smart Network Inputs -->
+            <div id="inputs-level-2" style="display: none; gap: 10px; flex-wrap: wrap; justify-content: center;">
+                <div class="control-group" style="background: #e1f5fe;">
+                    <div class="slider-label">⚡ IoT at Hub A?</div>
+                    <label style="cursor: pointer; font-size: 0.9rem;">
+                        <input type="checkbox" id="chk-iot" onchange="updateInputs()"> Enable (₹4k)
+                    </label>
+                </div>
+
+                <!-- Supply to Hubs -->
+                <div class="control-group">
+                    <div class="slider-label">O1 -> A</div>
+                    <input type="range" id="sl-o1-a" min="0" max="80" value="0">
+                    <span id="val-o1-a">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">O1 -> B</div>
+                    <input type="range" id="sl-o1-b" min="0" max="80" value="0">
+                    <span id="val-o1-b">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">O2 -> A</div>
+                    <input type="range" id="sl-o2-a" min="0" max="70" value="0">
+                    <span id="val-o2-a">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">O2 -> B</div>
+                    <input type="range" id="sl-o2-b" min="0" max="70" value="0">
+                    <span id="val-o2-b">0</span>
+                </div>
+
+                <!-- Hubs to Dest -->
+                <div class="control-group">
+                    <div class="slider-label">A -> D1</div>
+                    <input type="range" id="sl-a-d1" min="0" max="90" value="0">
+                    <span id="val-a-d1">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">A -> D2</div>
+                    <input type="range" id="sl-a-d2" min="0" max="90" value="0">
+                    <span id="val-a-d2">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">B -> D1</div>
+                    <input type="range" id="sl-b-d1" min="0" max="80" value="0">
+                    <span id="val-b-d1">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">B -> D2</div>
+                    <input type="range" id="sl-b-d2" min="0" max="80" value="0">
+                    <span id="val-b-d2">0</span>
+                </div>
+            </div>
+
+            <!-- Chaos Inputs (Level 2/3) -->
+            <div id="inputs-chaos" style="display: none; gap: 15px;">
+                <div class="control-group">
+                    <div class="slider-label">Trucks</div>
+                    <input type="range" id="slider-truck" min="0" max="20" value="0">
+                    <span id="val-truck">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Trains</div>
+                    <input type="range" id="slider-train" min="0" max="5" value="0">
+                    <span id="val-train">0</span>
+                </div>
+                <div class="control-group">
+                    <div class="slider-label">Ships</div>
+                    <input type="range" id="slider-ship" min="0" max="3" value="0">
+                    <span id="val-ship">0</span>
+                </div>
+            </div>
+
+            <button id="btn-start">DEPLOY FLEET!</button>
+            <button id="btn-solve" style="display:none; background: #6c5ce7;" onclick="callSolver()">🤖
+                OPTIMIZE</button>
+            <button id="btn-whiteboard">📝 Whiteboard</button>
+            <button id="btn-learn" onclick="openSolution()">📘 Learn Math</button>
+        </div>
+    </div>
+
+    <!-- Whiteboard Overlay -->
+    <div id="whiteboard-overlay">
+        <div style="padding: 10px; text-align: center; font-weight: bold; background: #eee;">
+            Rough Work / Network Diagramming
+        </div>
+        <canvas id="wb-canvas"></canvas>
+        <div id="wb-controls">
+            <button onclick="clearWhiteboard()" style="background: #e74c3c;">Clear All</button>
+            <button onclick="closeWhiteboard()" style="background: #34495e;">Close & Return</button>
+        </div>
+    </div>
+
+    <!-- Solution Panel -->
+    <div id="solution-overlay">
+        <button id="btn-close-sol" onclick="closeSolution()">×</button>
+        <h2>📘 Mathematical Formulation</h2>
+
+        <div class="math-step">
+            <h3>Step 1: Decision Variables</h3>
+            <p>Let <b>x</b> be the tons transported by each mode:</p>
+            <ul>
+                <li><b>x₁:</b> Road</li>
+                <li><b>x₂:</b> Rail</li>
+                <li><b>x₃:</b> Coastal Shipping</li>
+                <li><b>x₄:</b> Inland Waterways</li>
+                <li><b>x₅:</b> Express Road</li>
+            </ul>
+        </div>
+
+        <div class="math-step">
+            <h3>Step 2: Objective Function</h3>
+            <p>Minimize Total Transportation Cost (Z):</p>
+            <span class="math-eq">Minimize Z = 900x₁ + 650x₂ + 520x₃ + 480x₄ + 1200x₅</span>
+        </div>
+
+        <div class="math-step">
+            <h3>Step 3: Constraints</h3>
+
+            <p><b>1. Total Demand:</b> At least 1,500 tons</p>
+            <span class="math-eq">x₁ + x₂ + x₃ + x₄ + x₅ ≥ 1500</span>
+
+            <p><b>2. Capacities:</b></p>
+            <span class="math-eq">x₁ ≤ 450 (Road)</span>
+            <span class="math-eq">x₂ ≤ 600 (Rail)</span>
+            <span class="math-eq">x₃ ≤ 700 (Coastal)</span>
+            <span class="math-eq">x₄ ≤ 500 (Inland)</span>
+
+            <p><b>3. Service Level (Fast Delivery):</b> ≥ 20% by Fast Modes</p>
+            <span class="math-eq">0.80x₁ - 0.20x₂ - 0.20x₃ - 0.20x₄ + 0.80x₅ ≥ 0</span>
+
+            <p><b>4. ESG/Green Requirement:</b> ≥ 40% by Green Modes</p>
+            <span class="math-eq">-0.40x₁ + 0.60x₂ + 0.60x₃ + 0.60x₄ - 0.40x₅ ≥ 0</span>
+
+            <p><b>5. Express Policy:</b> ≤ 15% by Express</p>
+            <span class="math-eq">-0.15x₁ - 0.15x₂ - 0.15x₃ - 0.15x₄ + 0.85x₅ ≤ 0</span>
+        </div>
+
+        <div class="math-step">
+            <h3>Step 4: Non-Negativity</h3>
+            <span class="math-eq">x₁, x₂, x₃, x₄, x₅ ≥ 0</span>
+        </div>
+    </div>
+
+    <!-- End Modal -->
+    <div id="modal">
+        <div class="modal-content">
+            <div id="modal-title" class="modal-title">VICTORY!</div>
+            <div id="modal-msg" class="modal-msg">Mission Accomplished!</div>
+            <button class="btn-restart" onclick="nextLevel()">Next Level ➡️</button>
+        </div>
+    </div>
+
+    <script>
+        // --- GAME CONFIG ---
+        const LEVELS = [
+            { id: 1, type: 'steel', label: "Level 1: Steel Coils", target: 1500 },
+            { id: 2, type: 'smart', label: "Level 2: Smart Network Design", target: 150 },
+            { id: 3, type: 'chaos', label: "Level 3: Eco-Challenge", target: 800 }
+        ];
+
+        let currentLevelIdx = 0;
+        let gameState = {
+            simulating: false,
+            shipped: 0,
+            road: 0, rail: 0, coast: 0, inland: 0, express: 0,
+            trucks: 0, trains: 0, ships: 0,
+            // Level 2 Variables
+            iot: false,
+            o1a: 0, o1b: 0, o2a: 0, o2b: 0,
+            ad1: 0, ad2: 0, bd1: 0, bd2: 0
+        };
+
+        // Canvas & Contexts
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const wbCanvas = document.getElementById('wb-canvas');
+        const wbCtx = wbCanvas.getContext('2d');
+        let isDrawing = false;
+
+        // UI DOMElements
+        const uiLevel1 = document.getElementById('inputs-level-1');
+        const uiLevel2 = document.getElementById('inputs-level-2');
+        const uiChaos = document.getElementById('inputs-chaos');
+        const sidebar = document.getElementById('sidebar');
+        const problemText = document.getElementById('problem-text');
+
+        let vehicles = [];
+
+        // --- RESIZING & LAYOUT ---
+        function resize() {
+            canvas.width = document.getElementById('game-container').offsetWidth;
+            canvas.height = document.getElementById('game-container').offsetHeight;
+
+            wbCanvas.width = window.innerWidth;
+            wbCanvas.height = window.innerHeight - 100;
+
+            draw();
+        }
+        window.addEventListener('resize', resize);
+
+        function toggleSidebar() {
+            sidebar.classList.toggle('collapsed');
+            const btn = document.getElementById('toggle-sidebar');
+            btn.innerText = sidebar.classList.contains('collapsed') ? '▶' : '◀';
+            setTimeout(resize, 350);
+        }
+
+        // --- INIT ---
+        function init() {
+            resize();
+            setupLevelUI();
+            draw();
+        }
+
+        const STEEL_PROBLEM_HTML = `
+            <p>A national logistics service provider is responsible for transporting bulk steel coils from a central
+                production hub to multiple regional markets using five alternative transportation modes—road transport,
+                rail transport, coastal shipping, inland waterways, and premium express road service.</p>
+            <p>Each mode differs in terms of cost, capacity, service speed, and environmental impact. Due to rising fuel
+                prices, limited infrastructure capacity, service-level commitments to key customers, and increasing
+                sustainability regulations, the company seeks to minimize its total transportation cost while ensuring
+                reliable and compliant operations.</p>
+            <p>The cost per ton of transportation is <b>₹900 for road, ₹650 for rail, ₹520 for coastal shipping, ₹480
+                    for inland waterways, and ₹1,200 for express road service.</b></p>
+            <p>The total market demand is at least <b>1,500 tons.</b></p>
+            <p>The maximum capacities available are:
+                <br>• <b>Road:</b> 450 tons
+                <br>• <b>Rail:</b> 600 tons
+                <br>• <b>Coastal:</b> 700 tons
+                <br>• <b>Inland:</b> 500 tons
+            </p>
+            <p>In addition, <b>at least 20 percent</b> of the total shipment must be transported using fast-response
+                modes (road and express road) to meet urgent delivery commitments, while <b>at least 40 percent</b> of
+                the total volume must be shipped using low-carbon modes (rail, coastal shipping, and inland waterways)
+                to satisfy ESG and emission norms.</p>
+            <p>To control cost escalation, premium express road transport <b>must not exceed 15 percent</b> of the total
+                shipment volume.</p>
+        `;
+
+        const SMART_NETWORK_PROBLEM_HTML = `
+            <p>The company considers a network with two origins (<b>O1, O2</b>), two hubs (<b>A, B</b>), and two destinations (<b>D1, D2</b>).</p>
+            <p><b>Supply:</b> O1: 80 tons, O2: 70 tons.<br><b>Demand:</b> D1: 90 tons, D2: 60 tons.</p>
+            
+            <p><b>Hub A (Smart Hub):</b> Rail-based with optional IoT.</p>
+            <ul>
+                <li><b>Transport Costs (Inbound):</b> O1→A: ₹400, O2→A: ₹350</li>
+                <li><b>Transport Costs (Outbound):</b> A→D1: ₹500, A→D2: ₹520</li>
+                <li><b>Capacity:</b> 90 tons</li>
+                <li><b>IoT Upgrade:</b> Implementing IoT costs <b>₹4,000 fixed</b> but saves ₹150/ton in handling and ₹30/ton in carbon credits.</li>
+            </ul>
+
+            <p><b>Hub B (Road Hub):</b> Standard road-based.</p>
+            <ul>
+                <li><b>Transport Costs (Inbound):</b> O1→B: ₹300, O2→B: ₹280</li>
+                <li><b>Transport Costs (Outbound):</b> B→D1: ₹450, B→D2: ₹480</li>
+                <li><b>Capacity:</b> 80 tons</li>
+                <li><b>Digital Savings:</b> Limited savings of ₹40/ton.</li>    
+            </ul>
+
+            <p><b>Constraints:</b>
+            <br>• Full Supply-Demand Balance required.
+            <br>• <b>SLA:</b> If IoT is adopted, at least <b>60% (90 tons)</b> of total shipments must be digitally monitored (pass through Hub A).
+            </p>
+        `;
+
+        function setupLevelUI() {
+            const lvl = LEVELS[currentLevelIdx];
+            document.getElementById('level-indicator').innerText = lvl.label;
+
+            gameState.shipped = 0;
+            document.getElementById('fill-demand').style.width = "0%";
+            document.getElementById('txt-shipped').innerText = "0 / " + lvl.target;
+
+            // Reset Buttons (Default to Start Button)
+            document.getElementById('btn-start').style.display = 'inline-block';
+            document.getElementById('btn-solve').style.display = 'none';
+
+            // Reset meters
+            document.getElementById('meter-fast').style.display = 'none';
+            document.getElementById('meter-green').style.display = 'none';
+
+            uiLevel1.style.display = 'none';
+            uiLevel2.style.display = 'none';
+            uiChaos.style.display = 'none';
+
+            if (lvl.type === 'steel') {
+                uiLevel1.style.display = 'flex';
+                document.getElementById('meter-fast').style.display = 'block';
+                document.getElementById('meter-green').style.display = 'block';
+                document.getElementById('btn-learn').style.display = 'inline-block';
+
+                // Set Meter Labels for Level 1
+                document.querySelector('#meter-fast .meter-label span').innerText = "Fast Mode (≥20%):";
+                document.querySelector('#meter-green .meter-label span').innerText = "Green Mode (≥40%):";
+
+                if (sidebar.classList.contains('collapsed')) toggleSidebar();
+
+                document.getElementById('problem-text').style.display = 'block';
+                document.getElementById('problem-text').innerHTML = STEEL_PROBLEM_HTML;
+                document.querySelector('#sidebar h2').innerText = "📋 Problem Statement";
+
+            } else if (lvl.type === 'smart') {
+                uiLevel2.style.display = 'flex';
+                document.getElementById('btn-learn').style.display = 'inline-block';
+
+                // Show Digital Meter for Level 2
+                document.getElementById('meter-fast').style.display = 'block';
+                document.querySelector('#meter-fast .meter-label span').innerText = "Digital Flow (≥60% if IoT):";
+                document.getElementById('txt-fast').innerText = "0%";
+                document.getElementById('fill-fast').style.width = "0%";
+
+                if (sidebar.classList.contains('collapsed')) toggleSidebar();
+
+                document.getElementById('problem-text').style.display = 'block';
+                document.getElementById('problem-text').innerHTML = SMART_NETWORK_PROBLEM_HTML;
+                document.querySelector('#sidebar h2').innerText = "📋 Smart Network Challenge";
+
+                // Show Solve Button for Level 2
+                document.getElementById('btn-start').style.display = 'none';
+                document.getElementById('btn-solve').style.display = 'inline-block';
+
+            } else {
+                uiChaos.style.display = 'flex';
+                document.getElementById('btn-learn').style.display = 'none';
+
+                document.querySelector('#sidebar h2').innerText = "🎮 Game Instructions";
+                document.getElementById('problem-text').innerHTML = `
+                    <p><b>Level ${lvl.id}: ${lvl.label}</b></p>
+                    <p>Welcome to the classic Logistics Chaos mode. Your goal is to transport goods from the Factory Island to the City Metropolis.</p>
+                    <p>Manage your fleet of Trucks, Trains, and Ships to meet the demand target.</p>
+                    <p>Watch out for CO2 levels and Traffic jams!</p>
+                `;
+            }
+        }
+
+        function updateInputs() {
+            const lvl = LEVELS[currentLevelIdx];
+
+            if (lvl.type === 'steel') {
+                gameState.road = parseInt(document.getElementById('sl-road').value);
+                gameState.rail = parseInt(document.getElementById('sl-rail').value);
+                gameState.coast = parseInt(document.getElementById('sl-coast').value);
+                gameState.inland = parseInt(document.getElementById('sl-inland').value);
+                gameState.express = parseInt(document.getElementById('sl-express').value);
+
+                ['road', 'rail', 'coast', 'inland', 'express'].forEach(id => {
+                    document.getElementById('val-' + id).innerText = gameState[id];
+                });
+
+                let total = gameState.road + gameState.rail + gameState.coast + gameState.inland + gameState.express;
+                gameState.shipped = total;
+                document.getElementById('txt-shipped').innerText = total + " / " + LEVELS[0].target;
+                document.getElementById('fill-demand').style.width = Math.min(100, (total / LEVELS[0].target) * 100) + "%";
+
+                if (total > 0) {
+                    let fastPct = ((gameState.road + gameState.express) / total) * 100;
+                    let greenPct = ((gameState.rail + gameState.coast + gameState.inland) / total) * 100;
+
+                    document.getElementById('txt-fast').innerText = fastPct.toFixed(1) + "%";
+                    document.getElementById('fill-fast').style.width = Math.min(100, fastPct) + "%";
+
+                    document.getElementById('txt-green').innerText = greenPct.toFixed(1) + "%";
+                    document.getElementById('fill-green').style.width = Math.min(100, greenPct) + "%";
+                }
+            } else if (lvl.type === 'smart') { // Smart Network
+                gameState.iot = document.getElementById('chk-iot').checked;
+                gameState.o1a = parseInt(document.getElementById('sl-o1-a').value);
+                gameState.o1b = parseInt(document.getElementById('sl-o1-b').value);
+                gameState.o2a = parseInt(document.getElementById('sl-o2-a').value);
+                gameState.o2b = parseInt(document.getElementById('sl-o2-b').value);
+
+                gameState.ad1 = parseInt(document.getElementById('sl-a-d1').value);
+                gameState.ad2 = parseInt(document.getElementById('sl-a-d2').value);
+                gameState.bd1 = parseInt(document.getElementById('sl-b-d1').value);
+                gameState.bd2 = parseInt(document.getElementById('sl-b-d2').value);
+
+                // Update Labels
+                ['o1-a', 'o1-b', 'o2-a', 'o2-b', 'a-d1', 'a-d2', 'b-d1', 'b-d2'].forEach(id => {
+                    document.getElementById('val-' + id).innerText = document.getElementById('sl-' + id).value;
+                });
+
+                // Calculate Totals for Meters
+                let demandMet = gameState.ad1 + gameState.ad2 + gameState.bd1 + gameState.bd2;
+
+                gameState.shipped = demandMet;
+                document.getElementById('txt-shipped').innerText = demandMet + " / " + LEVELS[1].target;
+                document.getElementById('fill-demand').style.width = Math.min(100, (demandMet / LEVELS[1].target) * 100) + "%";
+
+                // Digital Flow (Flow through Hub A)
+                let flowOutA = gameState.ad1 + gameState.ad2;
+
+                if (demandMet > 0) {
+                    let digitalPct = (flowOutA / demandMet) * 100;
+                    document.getElementById('txt-fast').innerText = digitalPct.toFixed(1) + "%";
+                    document.getElementById('fill-fast').style.width = Math.min(100, digitalPct) + "%";
+
+                    // Color change if Goal Met
+                    if (gameState.iot && digitalPct >= 60) {
+                        document.getElementById('fill-fast').style.background = "#00cec9"; // Greenish
+                    } else if (gameState.iot) {
+                        document.getElementById('fill-fast').style.background = "#e17055"; // Reddish
+                    } else {
+                        document.getElementById('fill-fast').style.background = "#dfe6e9"; // Grey
+                    }
+                }
+            } else if (lvl.type === 'chaos') {
+                gameState.trucks = parseInt(document.getElementById('slider-truck').value);
+                gameState.trains = parseInt(document.getElementById('slider-train').value);
+                gameState.ships = parseInt(document.getElementById('slider-ship').value);
+
+                ['truck', 'train', 'ship'].forEach(id => {
+                    document.getElementById('val-' + id).innerText = gameState[id + 's'];
+                });
+            }
+        }
+
+        // --- DRAWING ---
+        function draw() {
+            const W = canvas.width;
+            const H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            if (LEVELS[currentLevelIdx].type === 'steel') {
+                drawSteelMap(W, H);
+            } else if (LEVELS[currentLevelIdx].type === 'smart') {
+                drawSmartNetworkMap(W, H);
+            } else {
+                drawChaosMap(W, H);
+            }
+
+            // Only draw vehicles in Chaos mode for now
+            if (LEVELS[currentLevelIdx].type === 'chaos') {
+                vehicles.forEach(v => v.draw());
+            }
+        }
+
+        function drawSteelMap(W, H) {
+            const startX = W * 0.15;
+            const endX = W * 0.85;
+            const midY = H * 0.55;
+
+            drawLane(startX, endX, midY - 140, "#636e72", "Road 🚚");
+            drawLane(startX, endX, midY - 70, "#d63031", "Express 🏎️", true);
+            drawLane(startX, endX, midY, "#8d6e63", "Rail 🚂", false, true);
+            drawLane(startX, endX, midY + 70, "#74b9ff", "Inland 🚤");
+            drawLane(startX, endX, midY + 140, "#0984e3", "Coastal 🚢");
+
+            drawHub(startX, midY, "🏭", "Prod. Hub");
+            drawHub(endX, midY, "🏙️", "Markets");
+        }
+
+        function drawLane(x1, x2, y, color, label, dashed = false, track = false) {
+            ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x2, y);
+            ctx.strokeStyle = color; ctx.lineWidth = 12;
+
+            if (dashed) ctx.setLineDash([20, 15]);
+            else if (track) { ctx.setLineDash([8, 8]); ctx.lineWidth = 8; }
+            else ctx.setLineDash([]);
+
+            ctx.stroke(); ctx.setLineDash([]);
+
+            ctx.fillStyle = "#2d3436";
+            ctx.font = "bold 14px 'Comic Neue'";
+            ctx.textAlign = "right";
+            ctx.fillText(label, x1 - 50, y + 5);
+        }
+
+        function drawHub(x, y, icon, label) {
+            ctx.fillStyle = "#ffeaa7";
+            ctx.beginPath(); ctx.ellipse(x, y, 50, 170, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.lineWidth = 4; ctx.strokeStyle = "#fdcb6e"; ctx.stroke();
+
+            ctx.fillStyle = "#333";
+            ctx.font = "40px Arial"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(icon, x, y - 20);
+
+            ctx.font = "bold 18px 'Comic Neue'";
+            ctx.fillText(label, x, y + 40);
+        }
+
+        function drawChaosMap(W, H) {
+            const fX = W * 0.2, cX = W * 0.8, lY = H * 0.65;
+            ctx.fillStyle = "#54a0ff"; ctx.fillRect(0, H * 0.75, W, H * 0.25);
+
+            drawIsland(fX, lY, "#2ecc71", "🏭");
+            drawIsland(cX, lY, "#e67e22", "🏢");
+
+            drawBezier(fX, lY - 20, cX, lY - 20, -150, "#636e72", 12);
+            drawBezier(fX, lY + 10, cX, lY + 10, -50, "#8d6e63", 10, true);
+            drawBezier(fX, lY + 60, cX, lY + 60, 150, "rgba(255,255,255,0.3)", 20);
+        }
+        function drawIsland(x, y, col, ic) {
+            ctx.fillStyle = col; ctx.beginPath(); ctx.ellipse(x, y, 80, 50, 0, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = "#333"; ctx.lineWidth = 3; ctx.stroke();
+            ctx.font = "40px Arial"; ctx.fillStyle = "#333"; ctx.textAlign = "center"; ctx.fillText(ic, x, y);
+        }
+        function drawBezier(x1, y1, x2, y2, cy, c, w, d = false) {
+            ctx.beginPath(); ctx.moveTo(x1, y1);
+            ctx.bezierCurveTo(x1 + (x2 - x1) * 0.25, y1 + cy, x1 + (x2 - x1) * 0.75, y1 + cy, x2, y2);
+            ctx.strokeStyle = c; ctx.lineWidth = w;
+            if (d) ctx.setLineDash([15, 10]); ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        const STEEL_SOLUTION_HTML = `
+            <div class="math-step">
+                <h3>Step 1: Decision Variables</h3>
+                <p>Let <b>x</b> be the tons transported by each mode:</p>
+                <ul><li><b>x₁:</b> Road</li><li><b>x₂:</b> Rail</li><li><b>x₃:</b> Coastal Shipping</li><li><b>x₄:</b> Inland Waterways</li><li><b>x₅:</b> Express Road</li></ul>
+            </div>
+            <div class="math-step">
+                <h3>Step 2: Objective Function</h3>
+                <p>Minimize Total Transportation Cost (Z):</p>
+                <span class="math-eq">Minimize Z = 900x₁ + 650x₂ + 520x₃ + 480x₄ + 1200x₅</span>
+            </div>
+            <div class="math-step">
+                <h3>Step 3: Constraints</h3>
+                <p><b>1. Total Demand:</b> At least 1,500 tons</p><span class="math-eq">x₁ + x₂ + x₃ + x₄ + x₅ ≥ 1500</span>
+                <p><b>2. Capacities:</b></p><span class="math-eq">x₁ ≤ 450, x₂ ≤ 600, x₃ ≤ 700, x₄ ≤ 500</span>
+                <p><b>3. Service Level:</b> ≥ 20% Fast</p><span class="math-eq">0.8x₁ - 0.2x₂ - 0.2x₃ - 0.2x₄ + 0.8x₅ ≥ 0</span>
+                <p><b>4. ESG:</b> ≥ 40% Green</p><span class="math-eq">-0.4x₁ + 0.6x₂ + 0.6x₃ + 0.6x₄ - 0.4x₅ ≥ 0</span>
+                <p><b>5. Policy:</b> ≤ 15% Express</p><span class="math-eq">-0.15x₁... + 0.85x₅ ≤ 0</span>
+            </div>
+        `;
+
+        const SMART_NETWORK_SOLUTION_HTML = `
+             <div class="math-step">
+                <h3>Step 1: Decision Variables</h3>
+                <p><b>x_{i,j}</b>: Tons shipped from node i to j.</p>
+                <p><b>y</b>: Binary variable (1 if IoT is installed, 0 otherwise).</p>
+            </div>
+            <div class="math-step">
+                <h3>Step 2: Objective Function</h3>
+                <p>Minimize Cost (Transport + Handling + Fixed - Savings):</p>
+                <span class="math-eq">Min Z = ∑(C_{ij} * x_{ij}) + 4000y - 150(Inbound_A) - 30(Inbound_A)</span>
+                <p><i>Note: Savings apply only if IoT (y=1) is active.</i></p>
+            </div>
+            <div class="math-step">
+                <h3>Step 3: Constraints</h3>
+                <p><b>1. Supply:</b></p>
+                <span class="math-eq">x_{O1,A} + x_{O1,B} ≤ 80</span>
+                <span class="math-eq">x_{O2,A} + x_{O2,B} ≤ 70</span>
+                
+                <p><b>2. Demand:</b></p>
+                <span class="math-eq">x_{A,D1} + x_{B,D1} = 90</span>
+                <span class="math-eq">x_{A,D2} + x_{B,D2} = 60</span>
+
+                <p><b>3. Flow Balance (Hubs):</b> In = Out</p>
+                <span class="math-eq">∑ x_{i,A} = ∑ x_{A,j}</span>
+                <span class="math-eq">∑ x_{i,B} = ∑ x_{B,j}</span>
+
+                <p><b>4. Capacity:</b></p>
+                <span class="math-eq">∑ x_{i,A} ≤ 90</span>
+                <span class="math-eq">∑ x_{i,B} ≤ 80</span>
+
+                <p><b>5. SLA (Digital Flow):</b></p>
+                <span class="math-eq">If y=1, ∑ x_{i,A} ≥ 90</span>
+                <span class="math-eq">M(y-1) ≤ ∑ x_{i,A} - 90</span>
+            </div>
+        `;
+
+        // --- DRAWING ---
+        function drawSmartNetworkMap(W, H) {
+            const yO = H * 0.2, yH = H * 0.5, yD = H * 0.8;
+            const x1 = W * 0.3, x2 = W * 0.7;
+
+            // Draw Nodes
+            drawNode(x1, yO, "O1", "Origin 1", "#fab1a0");
+            drawNode(x2, yO, "O2", "Origin 2", "#fab1a0");
+
+            drawNode(x1, yH, "A", "Smart Hub", gameState.iot ? "#00cec9" : "#dfe6e9", true);
+            drawNode(x2, yH, "B", "Road Hub", "#ffeaa7");
+
+            drawNode(x1, yD, "D1", "Dest 1", "#a29bfe");
+            drawNode(x2, yD, "D2", "Dest 2", "#a29bfe");
+
+            // Draw Links
+            // O->Hubs
+            drawLink(x1, yO, x1, yH, gameState.o1a, "O1->A");
+            drawLink(x1, yO, x2, yH, gameState.o1b, "O1->B");
+            drawLink(x2, yO, x1, yH, gameState.o2a, "O2->A");
+            drawLink(x2, yO, x2, yH, gameState.o2b, "O2->B");
+
+            // Hubs->Dest
+            drawLink(x1, yH, x1, yD, gameState.ad1, "A->D1");
+            drawLink(x1, yH, x2, yD, gameState.ad2, "A->D2");
+            drawLink(x2, yH, x1, yD, gameState.bd1, "B->D1");
+            drawLink(x2, yH, x2, yD, gameState.bd2, "B->D2");
+
+            // Info
+            ctx.fillStyle = "#333"; ctx.font = "bold 16px Inter"; ctx.textAlign = "left";
+            ctx.fillText("Supply: O1(80), O2(70)", 20, yO);
+            ctx.fillText("Demand: D1(90), D2(60)", 20, yD);
+        }
+
+        function drawNode(x, y, code, label, color, glow = false) {
+            ctx.beginPath(); ctx.arc(x, y, 30, 0, Math.PI * 2);
+            ctx.fillStyle = color; ctx.fill();
+            if (glow) { ctx.shadowBlur = 20; ctx.shadowColor = color; }
+            ctx.strokeStyle = "#333"; ctx.lineWidth = 3; ctx.stroke();
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = "#2d3436"; ctx.font = "bold 16px Arial";
+            ctx.textAlign = "center"; ctx.textBaseline = "middle";
+            ctx.fillText(code, x, y);
+
+            ctx.font = "12px Inter";
+            ctx.fillText(label, x, y + 45);
+        }
+
+        function drawLink(x1, y1, x2, y2, val, label) {
+            if (val <= 0) return;
+            ctx.beginPath(); ctx.moveTo(x1, y1 + 30); ctx.lineTo(x2, y2 - 30); // Offset for node size
+            ctx.lineWidth = Math.max(2, val / 5);
+            ctx.strokeStyle = "#2d3436";
+            ctx.stroke();
+
+            let mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
+            ctx.fillStyle = "#fff"; ctx.fillRect(mx - 15, my - 10, 30, 20);
+            ctx.fillStyle = "#d63031"; ctx.font = "bold 12px Arial";
+            ctx.textAlign = "center"; ctx.fillText(val, mx, my + 4);
+        }
+
+
+        // --- SIMULATION ---
+        function startSimulation() {
+            if (gameState.simulating) return;
+            vehicles = [];
+            gameState.shipped = 0;
+            gameState.simulating = true;
+
+            if (currentLevelIdx === 0) {
+                spawnSteelVehicles('road', gameState.road, 0.012, -140, "🚚");
+                spawnSteelVehicles('express', gameState.express, 0.02, -70, "🏎️");
+                spawnSteelVehicles('rail', gameState.rail, 0.008, 0, "🚂");
+                spawnSteelVehicles('inland', gameState.inland, 0.006, 70, "🚤");
+                spawnSteelVehicles('coast', gameState.coast, 0.004, 140, "🚢");
+            } else if (currentLevelIdx === 1) { // Smart Network
+                // Just validate immediately or show a quick animation
+                // For now, let's just trigger endRound after a small delay to simulate calculation
+                setTimeout(endRound, 500);
+                return;
+            } else {
+                for (let i = 0; i < gameState.trucks; i++) vehicles.push(new ChaosVehicle('truck'));
+                for (let i = 0; i < gameState.trains; i++) vehicles.push(new ChaosVehicle('train'));
+                for (let i = 0; i < gameState.ships; i++) vehicles.push(new ChaosVehicle('ship'));
+            }
+
+            if (vehicles.length === 0) { alert("Deploy some vehicles!"); gameState.simulating = false; return; }
+            loop();
+        }
+
+        function endRound() {
+            gameState.simulating = false;
+            let success = false;
+            let msg = "";
+
+            if (currentLevelIdx === 0) {
+                let total = gameState.shipped;
+                let fast = gameState.road + gameState.express;
+                let green = gameState.rail + gameState.coast + gameState.inland;
+
+                let fastPct = (fast / total) * 100;
+                let greenPct = (green / total) * 100;
+                let expressPct = (gameState.express / total) * 100;
+
+                if (total < 1500) msg = "Constraint Violation: Total Demand < 1500 Tons";
+                else if (gameState.road > 450) msg = "Capacity Violated: Road > 450 Tons";
+                else if (gameState.rail > 600) msg = "Capacity Violated: Rail > 600 Tons";
+                else if (gameState.coast > 700) msg = "Capacity Violated: Coastal > 700 Tons";
+                else if (gameState.inland > 500) msg = "Capacity Violated: Inland > 500 Tons";
+                else if (fastPct < 19.9) msg = `Service Violation: Fast Mode (${fastPct.toFixed(1)}%) < 20%`;
+                else if (greenPct < 39.9) msg = `ESG Violation: Green Mode (${greenPct.toFixed(1)}%) < 40%`;
+                else if (expressPct > 15.1) msg = `Policy Violation: Express (${expressPct.toFixed(1)}%) > 15%`;
+                else success = true;
+
+            } else if (currentLevelIdx === 1) { // Smart Network
+                // 1. Supply Checks
+                if ((gameState.o1a + gameState.o1b) > 80) msg = "Supply Exceeded at O1 (>80)";
+                else if ((gameState.o2a + gameState.o2b) > 70) msg = "Supply Exceeded at O2 (>70)";
+
+                // 2. Transshipment Balance
+                else if ((gameState.o1a + gameState.o2a) !== (gameState.ad1 + gameState.ad2)) msg = "Flow Imbalance at Hub A (In ≠ Out)";
+                else if ((gameState.o1b + gameState.o2b) !== (gameState.bd1 + gameState.bd2)) msg = "Flow Imbalance at Hub B (In ≠ Out)";
+
+                // 3. Demand Checks
+                else if ((gameState.ad1 + gameState.bd1) !== 90) msg = "Demand Mismatch at D1 (≠90)";
+                else if ((gameState.ad2 + gameState.bd2) !== 60) msg = "Demand Mismatch at D2 (≠60)";
+
+                // 4. Capacity Checks
+                else if ((gameState.o1a + gameState.o2a) > 90) msg = "Capacity Exceeded at Hub A (>90)";
+                else if ((gameState.o1b + gameState.o2b) > 80) msg = "Capacity Exceeded at Hub B (>80)";
+
+                // 5. IoT SLA
+                else if (gameState.iot && (gameState.o1a + gameState.o2a) < 90) msg = "SLA Violation: IoT enabled but < 90 tons via Hub A";
+
+                else success = true;
+
+            } else {
+                if (gameState.shipped >= LEVELS[currentLevelIdx].target) success = true;
+                else msg = "Target not met.";
+            }
+
+            const modal = document.getElementById('modal');
+            document.getElementById('modal-title').innerText = success ? "VICTORY! 🎉" : "FAILED ❌";
+            document.getElementById('modal-title').style.color = success ? "#00b894" : "#d63031";
+            document.getElementById('modal-msg').innerText = success ? "Great Logistics Planning! All Constraints Met." : msg;
+
+            const btn = document.querySelector('.btn-restart');
+            if (success) { btn.innerText = "Next Level ➡️"; btn.onclick = nextLevel; }
+            else { btn.innerText = "Review Formulation 📘"; btn.onclick = () => { modal.style.display = 'none'; openSolution(); }; }
+
+            modal.style.display = 'flex';
+        }
+
+        function nextLevel() {
+            document.getElementById('modal').style.display = 'none';
+            currentLevelIdx = (currentLevelIdx + 1) % LEVELS.length;
+            init();
+        }
+
+        // Whiteboard
+        function clearWhiteboard() { wbCtx.clearRect(0, 0, wbCanvas.width, wbCanvas.height); }
+        function closeWhiteboard() { document.getElementById('whiteboard-overlay').style.display = 'none'; }
+        document.getElementById('btn-whiteboard').onclick = () => { document.getElementById('whiteboard-overlay').style.display = 'flex'; };
+
+        ['mousedown', 'mousemove', 'mouseup', 'touchstart', 'touchmove', 'touchend'].forEach(evt => {
+            wbCanvas.addEventListener(evt, e => {
+                const rect = wbCanvas.getBoundingClientRect();
+                const x = (e.clientX || e.touches[0].clientX) - rect.left;
+                const y = (e.clientY || e.touches[0].clientY) - rect.top;
+
+                if (evt.match(/start/)) { isDrawing = true; wbCtx.beginPath(); wbCtx.moveTo(x, y); }
+                else if (evt.match(/move/)) { if (isDrawing) { e.preventDefault(); wbCtx.lineTo(x, y); wbCtx.stroke(); } }
+                else isDrawing = false;
+            });
+        });
+
+        // Solution Module
+        function openSolution() {
+            const s = document.getElementById('solution-overlay');
+            const container = s.querySelector('div:not(#btn-close-sol):not(h2)');
+            // We need to preserve button and h2, replace the rest? 
+            // Actually the current HTML structure has content directly in #solution-overlay.
+            // Let's just rewrite the innerHTML of a container or everything below h2.
+
+            let content = "";
+            if (currentLevelIdx === 0) content = STEEL_SOLUTION_HTML;
+            else if (currentLevelIdx === 1) content = SMART_NETWORK_SOLUTION_HTML;
+
+            // Rebuild overlay content
+            s.innerHTML = `
+                <button id="btn-close-sol" onclick="closeSolution()">×</button>
+                <h2>📘 Mathematical Formulation</h2>
+                ${content}
+            `;
+            s.style.display = 'block';
+        }
+        function closeSolution() { document.getElementById('solution-overlay').style.display = 'none'; }
+
+        // Inputs
+        document.querySelectorAll('input[type=range]').forEach(i => i.addEventListener('input', updateInputs));
+        document.getElementById('btn-start').onclick = startSimulation;
+
+        // --- SOLVER INTEGRATION ---
+        async function callSolver() {
+            const btn = document.getElementById('btn-solve');
+            btn.innerText = "⏳ Solving...";
+            btn.disabled = true;
+
+            // 1. Gather Data (Problem Constants + User Config like IoT)
+            // Note: In a full app, these would come from inputs. Here we use the Problem Statement values.
+            const payload = {
+                "supply": { "O1": 80, "O2": 70 },
+                "demand": { "D1": 90, "D2": 60 },
+                "costs": {
+                    "O1_A": 400, "O1_B": 300,
+                    "O2_A": 350, "O2_B": 280,
+                    "A_D1": 500, "A_D2": 520,
+                    "B_D1": 450, "B_D2": 480
+                },
+                "capacities": {
+                    "HubA": 90, "HubB": 80
+                },
+                "iot": {
+                    "enabled": gameState.iot,
+                    "cost": 4000,
+                    "savings_handling": 150,
+                    "savings_carbon": 30,
+                    "sla_threshold": 0.60
+                }
+            };
+
+            try {
+                const response = await fetch('http://localhost:5000/solve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (data.status === "Optimal") {
+                    applySolution(data.flows);
+                    alert("✅ Optimization Successful! Network Configured.");
+                    // Trigger Validtion
+                    setTimeout(endRound, 1000);
+                } else {
+                    alert("❌ Solver failed to find optimal solution. Check constraints.");
+                }
+
+            } catch (error) {
+                console.error(error);
+                alert("⚠️ Connection to Solver Backend Failed. Ensure server.py is running.");
+            } finally {
+                btn.innerText = "🤖 OPTIMIZE";
+                btn.disabled = false;
+            }
+        }
+
+        function applySolution(flows) {
+            // Map return flows (e.g. "O1_A": 40) to Game State and Sliders
+            // Mapping keys matches the flow keys in solver.py
+
+            const mapping = {
+                "O1_A": "sl-o1-a", "O1_B": "sl-o1-b",
+                "O2_A": "sl-o2-a", "O2_B": "sl-o2-b",
+                "A_D1": "sl-a-d1", "A_D2": "sl-a-d2",
+                "B_D1": "sl-b-d1", "B_D2": "sl-b-d2"
+            };
+
+            for (const [key, val] of Object.entries(flows)) {
+                if (mapping[key]) {
+                    const slider = document.getElementById(mapping[key]);
+                    if (slider) {
+                        slider.value = val;
+                        // Update the visual label immediately
+                        const labelId = mapping[key].replace('sl-', 'val-');
+                        const label = document.getElementById(labelId);
+                        if (label) label.innerText = val;
+                    }
+                }
+            }
+            updateInputs(); // Sync GameState
+            draw(); // Redraw Map
+        }
+
+        init();
+    </script>
+</body>
+
+</html>
